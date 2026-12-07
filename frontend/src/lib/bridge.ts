@@ -1,6 +1,11 @@
 // Typed bridge to Wails v2 Go bindings (`window.go.main.App`).
 // Falls back cleanly to a browser mock when running standalone in Vite dev / Playwright.
 
+export interface WorkspaceState {
+  active_project: string
+  open_projects: string[]
+}
+
 export interface LocaleCatalog {
   language: string
   mode: string
@@ -137,15 +142,25 @@ export const bridge = {
         : (await bridge.getLocaleCatalog()).messages,
     }
   },
-  async selectProjectDir(): Promise<string> {
+  async selectProjectDir(): Promise<WorkspaceState> {
     const app = appBinding()
     if (app) return app.SelectProjectDir()
-    return '/demo/robot-app'
+    return { active_project: '/demo/robot-app', open_projects: ['/demo/robot-app'] }
   },
-  async getProjectDir(): Promise<string> {
+  async getWorkspaceState(): Promise<WorkspaceState> {
     const app = appBinding()
-    if (app) return app.GetProjectDir()
-    return ''
+    if (app) return app.GetWorkspaceState()
+    return { active_project: '', open_projects: [] }
+  },
+  async switchProjectTab(dir: string): Promise<WorkspaceState> {
+    const app = appBinding()
+    if (app) return app.SwitchProjectTab(dir)
+    return { active_project: dir, open_projects: [dir] }
+  },
+  async closeProjectTab(dir: string): Promise<WorkspaceState> {
+    const app = appBinding()
+    if (app) return app.CloseProjectTab(dir)
+    return { active_project: '', open_projects: [] }
   },
   async getStatus(env = ''): Promise<StatusResult> {
     const app = appBinding()

@@ -710,6 +710,85 @@ func (s *Service) SetLanguage(mode string) (*LocaleCatalog, error) {
 	return s.GetLocaleCatalog()
 }
 
+// WorkspaceState holds the persisted open project tabs for the desktop GUI.
+type WorkspaceState struct {
+	ActiveProject string   `json:"active_project"`
+	OpenProjects  []string `json:"open_projects"`
+}
+
+// GetWorkspaceState returns persisted open project tabs from user config.
+func (s *Service) GetWorkspaceState() (*WorkspaceState, error) {
+	userCfg, _, err := config.LoadUserConfig()
+	if err != nil {
+		return nil, err
+	}
+	open := make([]string, 0, len(userCfg.RecentProjects))
+	for _, p := range userCfg.RecentProjects {
+		if info, statErr := os.Stat(p); statErr == nil && info.IsDir() {
+			open = append(open, p)
+		}
+	}
+	active := userCfg.LastProject
+	if active != "" {
+		if info, statErr := os.Stat(active); statErr != nil || !info.IsDir() {
+			active = ""
+		}
+	}
+	if active == "" && len(open) > 0 {
+		active = open[0]
+	}
+	return &WorkspaceState{ActiveProject: active, OpenProjects: open}, nil
+}
+
+// OpenProject adds dir to persisted open project tabs (if not present) and marks it active.
+func (s *Service) OpenProject(dir string) (*WorkspaceState, error) {
+	userCfg, _, err := config.LoadUserConfig()
+	if err != nil {
+		return nil, err
+	}
+	found := false
+	for _, p := range userCfg.RecentProjects {
+		if p == dir {
+			found = true
+			break
+		}
+	}
+	if !found && dir != "" {
+		userCfg.RecentProjects = append(userCfg.RecentProjects, dir)
+	}
+	userCfg.LastProject = dir
+	if _, err := config.SaveUserConfig(userCfg); err != nil {
+		return nil, err
+	}
+	return s.GetWorkspaceState()
+}
+
+// CloseProject removes dir from persisted open project tabs and selects an adjacent tab.
+func (s *Service) CloseProject(dir string) (*WorkspaceState, error) {
+	userCfg, _, err := config.LoadUserConfig()
+	if err != nil {
+		return nil, err
+	}
+	next := make([]string, 0, len(userCfg.RecentProjects))
+	for _, p := range userCfg.RecentProjects {
+		if p != dir {
+			next = append(next, p)
+		}
+	}
+	userCfg.RecentProjects = next
+	if userCfg.LastProject == dir {
+		if len(next) > 0 {
+			userCfg.LastProject = next[len(next)-1]
+		} else {
+			userCfg.LastProject = ""
+		}
+	}
+	if _, err := config.SaveUserConfig(userCfg); err != nil {
+		return nil, err
+	}
+	return s.GetWorkspaceState()
+}
+
 // VersionInfo returns build metadata.
 func (s *Service) VersionInfo() version.BuildInfo {
 	return version.Current()

@@ -25,6 +25,9 @@ func NewApp() *App {
 func (a *App) startup(ctx context.Context) {
 	a.ctx = ctx
 	service.InitLanguage("")
+	if ws, err := service.New("", "").GetWorkspaceState(); err == nil && ws.ActiveProject != "" {
+		a.SetProjectDir(ws.ActiveProject)
+	}
 }
 
 func (a *App) svc() *service.Service {
@@ -34,16 +37,41 @@ func (a *App) svc() *service.Service {
 	return service.New(dir, "")
 }
 
-// SelectProjectDir opens a native folder picker for the repository directory.
-func (a *App) SelectProjectDir() (string, error) {
+// SelectProjectDir opens a native folder picker, adds the directory to open tabs, and returns workspace state.
+func (a *App) SelectProjectDir() (*service.WorkspaceState, error) {
 	dir, err := wailsRuntime.OpenDirectoryDialog(a.ctx, wailsRuntime.OpenDialogOptions{
 		Title: "Select Git Repository",
 	})
 	if err != nil || dir == "" {
-		return dir, err
+		ws, _ := a.svc().GetWorkspaceState()
+		return ws, err
 	}
 	a.SetProjectDir(dir)
-	return dir, nil
+	return a.svc().OpenProject(dir)
+}
+
+// GetWorkspaceState returns persisted open project tabs and the active project directory.
+func (a *App) GetWorkspaceState() (*service.WorkspaceState, error) {
+	ws, err := a.svc().GetWorkspaceState()
+	if err == nil && ws != nil && ws.ActiveProject != "" {
+		a.SetProjectDir(ws.ActiveProject)
+	}
+	return ws, err
+}
+
+// SwitchProjectTab switches the active project tab and persists it.
+func (a *App) SwitchProjectTab(dir string) (*service.WorkspaceState, error) {
+	a.SetProjectDir(dir)
+	return a.svc().OpenProject(dir)
+}
+
+// CloseProjectTab closes a project tab and switches to the next available tab.
+func (a *App) CloseProjectTab(dir string) (*service.WorkspaceState, error) {
+	ws, err := a.svc().CloseProject(dir)
+	if err == nil && ws != nil {
+		a.SetProjectDir(ws.ActiveProject)
+	}
+	return ws, err
 }
 
 // SetProjectDir sets the active repository directory.

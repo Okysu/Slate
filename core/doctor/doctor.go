@@ -90,7 +90,14 @@ func Run(ctx context.Context, workDir, customCfgPath string) *Report {
 			Name: "repo_config", Status: "warn", Detail: "当前不在 Git 仓库中",
 		})
 	} else {
-		_, cfgPath, cfgErr := config.LoadRepoConfig(root, customCfgPath)
+		cfgPathArg := customCfgPath
+		if cfgPathArg == "" && workDir != "" {
+			candidate := filepath.Join(workDir, config.RepoConfigFileName)
+			if _, statErr := os.Stat(candidate); statErr == nil {
+				cfgPathArg = candidate
+			}
+		}
+		_, cfgPath, cfgErr := config.LoadRepoConfig(root, cfgPathArg)
 		if cfgErr != nil {
 			rep.Checks = append(rep.Checks, CheckItem{
 				Name: "repo_config", Status: "error", Detail: cfgErr.Error(),

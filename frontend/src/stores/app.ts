@@ -7,6 +7,8 @@ export const useAppStore = defineStore('app', () => {
   const languageMode = ref('auto')
   const messages = ref<Record<string, string>>({})
   const projectDir = ref('')
+  const openProjects = ref<string[]>([])
+  const doctorReport = ref<any>(null)
   const activeTab = ref<'onboarding' | 'dashboard' | 'release' | 'history' | 'check_host' | 'settings'>('onboarding')
   const status = ref<StatusResult>({ reachable_networks: [], targets: [] })
   const events = ref<ServiceEvent[]>([])
@@ -24,17 +26,26 @@ export const useAppStore = defineStore('app', () => {
     )
   }
 
+  async function applyWorkspace(ws: { active_project?: string; open_projects?: string[] } | null) {
+    openProjects.value = ws?.open_projects ?? []
+    projectDir.value = ws?.active_project ?? ''
+    doctorReport.value = await bridge.doctor()
+    if (projectDir.value) {
+      if (activeTab.value === 'onboarding') {
+        activeTab.value = 'dashboard'
+      }
+      await refreshStatus()
+    } else {
+      status.value = { reachable_networks: [], targets: [] }
+      activeTab.value = 'onboarding'
+    }
+  }
+
   async function init() {
     const cat = await bridge.getLocaleCatalog()
     language.value = cat.language
     languageMode.value = cat.mode
     messages.value = cat.messages
-
-    const dir = await bridge.getProjectDir()
-    if (dir) {
-      projectDir.value = dir
-      activeTab.value = 'dashboard'
-    }
 
     bridge.onEvent((ev) => {
       if (running.value) {
@@ -47,6 +58,9 @@ export const useAppStore = defineStore('app', () => {
     bridge.onPrompt((req) => {
       activePrompt.value = req
     })
+
+    const ws = await bridge.getWorkspaceState()
+    await applyWorkspace(ws)
   }
 
   async function switchLanguage(mode: string) {
@@ -57,12 +71,23 @@ export const useAppStore = defineStore('app', () => {
   }
 
   async function pickProject() {
-    const dir = await bridge.selectProjectDir()
-    if (dir) {
-      projectDir.value = dir
-      activeTab.value = 'dashboard'
-      await refreshStatus()
-    }
+    const ws = await bridge.selectProjectDir()
+    await applyWorkspace(ws)
+  }
+
+  async function switchProject(dir: string) {
+    if (dir === projectDir.value) return
+    const ws = await bridge.switchProjectTab(dir)
+    await applyWorkspace(ws)
+  }
+
+  async function closeProject(dir: string) {
+    const ws = await bridge.closeProjectTab(dir)
+    await applyWorkspace(ws)
+  }
+
+  async function refreshDoctor() {
+    doctorReport.value = await bridge.doctor()
   }
 
   async function refreshStatus(env = '') {
@@ -88,6 +113,8 @@ export const useAppStore = defineStore('app', () => {
     languageMode,
     messages,
     projectDir,
+    openProjects,
+    doctorReport,
     activeTab,
     status,
     events,
@@ -99,7 +126,10 @@ export const useAppStore = defineStore('app', () => {
     init,
     switchLanguage,
     pickProject,
+    switchProject,
+    closeProject,
     refreshStatus,
+    refreshDoctor,
     answerPrompt,
   }
 })

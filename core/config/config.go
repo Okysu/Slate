@@ -65,10 +65,12 @@ type Target struct {
 
 // UserConfig represents personal settings stored under os.UserConfigDir()/git-slate/config.toml.
 type UserConfig struct {
-	AuthorName   string `toml:"author_name" json:"author_name,omitempty"`
-	AuthorEmail  string `toml:"author_email" json:"author_email,omitempty"`
-	IdentityFile string `toml:"identity_file" json:"identity_file,omitempty"`
-	Language     string `toml:"language" json:"language,omitempty"` // "" / "auto" | "zh-CN" | "en"
+	AuthorName     string   `toml:"author_name" json:"author_name,omitempty"`
+	AuthorEmail    string   `toml:"author_email" json:"author_email,omitempty"`
+	IdentityFile   string   `toml:"identity_file" json:"identity_file,omitempty"`
+	Language       string   `toml:"language" json:"language,omitempty"` // "" / "auto" | "zh-CN" | "en"
+	LastProject    string   `toml:"last_project" json:"last_project,omitempty"`
+	RecentProjects []string `toml:"recent_projects" json:"recent_projects,omitempty"`
 }
 
 // UserDataDir returns the user-level git-slate config/cache directory.

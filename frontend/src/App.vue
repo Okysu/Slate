@@ -3,9 +3,11 @@ import { computed, onMounted, ref } from 'vue'
 import {
   AlertTriangle,
   CheckCircle2,
+  Folder,
   FolderOpen,
   History,
   LayoutDashboard,
+  Plus,
   RefreshCw,
   Rocket,
   Server,
@@ -15,6 +17,7 @@ import {
   Terminal,
   Wifi,
   WifiOff,
+  X,
 } from 'lucide-vue-next'
 import { useAppStore } from '@/stores/app'
 import { bridge, type TagSummary } from '@/lib/bridge'
@@ -85,8 +88,13 @@ const breakLock = ref(false)
 const selectedTarget = ref('')
 const historyRows = ref<any[]>([])
 const auditReport = ref<any>(null)
-const doctorReport = ref<any>(null)
 const promptEnvInput = ref('')
+
+function baseName(p: string): string {
+  const norm = p.replace(/\\/g, '/').replace(/\/+$/, '')
+  const parts = norm.split('/')
+  return parts[parts.length - 1] || p
+}
 
 const navItems = computed(() => [
   { id: 'dashboard' as const, label: store.t('ui.nav.dashboard'), icon: LayoutDashboard },
@@ -189,7 +197,6 @@ function formatEventLine(ev: { kind: string; target?: string; message?: string; 
 
 onMounted(async () => {
   await store.init()
-  doctorReport.value = await bridge.doctor()
 })
 
 async function navigateTo(tab: 'dashboard' | 'release' | 'history' | 'check_host' | 'settings') {
@@ -273,7 +280,7 @@ async function runCheckHost() {
 }
 
 async function runDoctor() {
-  doctorReport.value = await bridge.doctor()
+  await store.refreshDoctor()
 }
 
 async function confirmPrompt(approved: boolean) {
@@ -338,7 +345,42 @@ async function confirmPrompt(approved: boolean) {
 
     <!-- Elevated Main Canvas -->
     <SidebarInset class="flex min-h-0 flex-1 flex-col overflow-hidden">
-      <header class="flex h-14 shrink-0 items-center justify-between gap-2 border-b px-5">
+      <!-- Browser-Style Multi-Project Tab Strip -->
+      <div class="flex h-10 shrink-0 items-end gap-1 border-b bg-muted/40 px-3 pt-1.5">
+        <div
+          v-for="dir in store.openProjects"
+          :key="dir"
+          :title="dir"
+          class="group flex max-w-[200px] cursor-pointer items-center gap-1.5 rounded-t-md border border-b-0 px-3 py-1.5 text-xs transition-colors"
+          :class="
+            dir === store.projectDir
+              ? 'bg-background font-medium text-foreground shadow-sm'
+              : 'border-transparent bg-transparent text-muted-foreground hover:bg-muted/70 hover:text-foreground'
+          "
+          @click="store.switchProject(dir)"
+        >
+          <Folder class="h-3.5 w-3.5 shrink-0 text-sky-600" />
+          <span class="truncate">{{ baseName(dir) }}</span>
+          <button
+            type="button"
+            class="ml-1 rounded p-0.5 opacity-60 hover:bg-muted hover:opacity-100"
+            @click.stop="store.closeProject(dir)"
+          >
+            <X class="h-3 w-3" />
+          </button>
+        </div>
+        <Button
+          variant="ghost"
+          size="icon"
+          class="mb-1 h-7 w-7 shrink-0 text-muted-foreground hover:text-foreground"
+          :title="store.t('ui.onboarding.select_repo')"
+          @click="store.pickProject"
+        >
+          <Plus class="h-4 w-4" />
+        </Button>
+      </div>
+
+      <header class="flex h-12 shrink-0 items-center justify-between gap-2 border-b px-5">
         <div class="flex items-center gap-2">
           <SidebarTrigger class="-ml-1" />
           <Separator orientation="vertical" class="mr-2 h-4" />
@@ -400,7 +442,7 @@ async function confirmPrompt(approved: boolean) {
                 <CardTitle class="text-base">2. {{ store.t('ui.onboarding.check_env') }}</CardTitle>
               </CardHeader>
               <CardContent class="divide-y text-sm">
-                <div v-for="c in doctorReport?.checks || []" :key="c.name" class="flex items-center justify-between py-2.5 first:pt-0 last:pb-0">
+                <div v-for="c in store.doctorReport?.checks || []" :key="c.name" class="flex items-center justify-between py-2.5 first:pt-0 last:pb-0">
                   <div>
                     <div class="font-medium">{{ c.name }}</div>
                     <div class="text-xs text-muted-foreground">{{ c.detail }}</div>
@@ -788,7 +830,7 @@ async function confirmPrompt(approved: boolean) {
                 <Card>
                   <CardHeader class="flex flex-row items-center justify-between">
                     <div>
-                      <CardTitle class="text-base">{{ store.t('ui.settings.doctor_title') }} · {{ doctorReport?.version?.version }}</CardTitle>
+                      <CardTitle class="text-base">{{ store.t('ui.settings.doctor_title') }} · {{ store.doctorReport?.version?.version }}</CardTitle>
                       <CardDescription>{{ store.t('ui.settings.doctor_desc') }}</CardDescription>
                     </div>
                     <Button variant="outline" size="sm" class="gap-1.5" @click="runDoctor">
@@ -797,7 +839,7 @@ async function confirmPrompt(approved: boolean) {
                     </Button>
                   </CardHeader>
                   <CardContent class="divide-y text-sm">
-                    <div v-for="c in doctorReport?.checks || []" :key="c.name" class="flex items-start justify-between gap-4 py-3 first:pt-0 last:pb-0">
+                    <div v-for="c in store.doctorReport?.checks || []" :key="c.name" class="flex items-start justify-between gap-4 py-3 first:pt-0 last:pb-0">
                       <div>
                         <div class="font-medium">{{ c.name }}</div>
                         <div class="text-xs text-muted-foreground">{{ c.detail }}</div>
