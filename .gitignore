@@ -1,10 +1,10 @@
 # Build outputs
 /bin/
 /dist/
-git-slate
-git-slate.exe
-git-slate-desktop
-git-slate-desktop.exe
+/git-slate
+/git-slate.exe
+/git-slate-desktop
+/git-slate-desktop.exe
 
 # Frontend
 /frontend/node_modules/
