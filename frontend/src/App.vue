@@ -260,7 +260,7 @@ async function confirmPrompt(approved: boolean) {
 </script>
 
 <template>
-  <SidebarProvider>
+  <SidebarProvider class="h-screen overflow-hidden">
     <!-- Official shadcn-vue Inset Sidebar AppShell -->
     <Sidebar variant="inset" collapsible="icon">
       <SidebarHeader>
@@ -313,7 +313,7 @@ async function confirmPrompt(approved: boolean) {
     </Sidebar>
 
     <!-- Elevated Main Canvas -->
-    <SidebarInset class="flex h-screen flex-col overflow-hidden">
+    <SidebarInset class="flex min-h-0 flex-1 flex-col overflow-hidden">
       <header class="flex h-14 shrink-0 items-center justify-between gap-2 border-b px-5">
         <div class="flex items-center gap-2">
           <SidebarTrigger class="-ml-1" />
@@ -337,7 +337,7 @@ async function confirmPrompt(approved: boolean) {
         </div>
       </header>
 
-      <ScrollArea class="flex-1">
+      <ScrollArea class="min-h-0 flex-1">
         <main class="mx-auto max-w-6xl space-y-6 p-6">
           <Alert v-if="store.lastError" variant="destructive">
             <AlertTriangle class="h-4 w-4" />
@@ -426,17 +426,17 @@ async function confirmPrompt(approved: boolean) {
               <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <Card>
                   <CardHeader class="flex flex-row items-center justify-between space-y-0 pb-2">
-                    <CardTitle class="text-sm font-medium">{{ store.t('ui.dashboard.kpi_reachable') }}</CardTitle>
-                    <CheckCircle2 class="h-4 w-4 text-emerald-600" />
+                    <CardTitle class="truncate text-sm font-medium">{{ store.t('ui.dashboard.kpi_reachable') }}</CardTitle>
+                    <CheckCircle2 class="h-4 w-4 shrink-0 text-emerald-600" />
                   </CardHeader>
                   <CardContent>
-                    <div class="text-2xl font-bold">{{ kpi.reachable }}</div>
+                    <div class="text-2xl font-bold text-emerald-600">{{ kpi.reachable }}</div>
                   </CardContent>
                 </Card>
                 <Card>
                   <CardHeader class="flex flex-row items-center justify-between space-y-0 pb-2">
-                    <CardTitle class="text-sm font-medium">{{ store.t('ui.dashboard.kpi_unreachable') }}</CardTitle>
-                    <WifiOff class="h-4 w-4 text-muted-foreground" />
+                    <CardTitle class="truncate text-sm font-medium">{{ store.t('ui.dashboard.kpi_unreachable') }}</CardTitle>
+                    <WifiOff class="h-4 w-4 shrink-0 text-muted-foreground" />
                   </CardHeader>
                   <CardContent>
                     <div class="text-2xl font-bold text-muted-foreground">{{ kpi.unreachable }}</div>
@@ -444,8 +444,8 @@ async function confirmPrompt(approved: boolean) {
                 </Card>
                 <Card>
                   <CardHeader class="flex flex-row items-center justify-between space-y-0 pb-2">
-                    <CardTitle class="text-sm font-medium">{{ store.t('ui.dashboard.kpi_auth_failed') }}</CardTitle>
-                    <ShieldAlert class="h-4 w-4 text-destructive" />
+                    <CardTitle class="truncate text-sm font-medium">{{ store.t('ui.dashboard.kpi_auth_failed') }}</CardTitle>
+                    <ShieldAlert class="h-4 w-4 shrink-0 text-destructive" />
                   </CardHeader>
                   <CardContent>
                     <div class="text-2xl font-bold text-destructive">{{ kpi.authFailed }}</div>
@@ -453,8 +453,8 @@ async function confirmPrompt(approved: boolean) {
                 </Card>
                 <Card>
                   <CardHeader class="flex flex-row items-center justify-between space-y-0 pb-2">
-                    <CardTitle class="text-sm font-medium">{{ store.t('ui.dashboard.kpi_networks') }}</CardTitle>
-                    <Wifi class="h-4 w-4 text-sky-600" />
+                    <CardTitle class="truncate text-sm font-medium">{{ store.t('ui.dashboard.kpi_networks') }}</CardTitle>
+                    <Wifi class="h-4 w-4 shrink-0 text-sky-600" />
                   </CardHeader>
                   <CardContent>
                     <div class="text-2xl font-bold">{{ kpi.networks }}</div>

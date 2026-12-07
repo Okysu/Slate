@@ -36,6 +36,12 @@
   * {
     @apply border-border;
   }
+  html,
+  body,
+  #app {
+    height: 100%;
+    overflow: hidden;
+  }
   body {
     @apply bg-background text-foreground font-sans antialiased;
   }
