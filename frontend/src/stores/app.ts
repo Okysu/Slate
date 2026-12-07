@@ -37,7 +37,9 @@ export const useAppStore = defineStore('app', () => {
     }
 
     bridge.onEvent((ev) => {
-      events.value.push(ev)
+      if (running.value) {
+        events.value.push(ev)
+      }
       if (ev.kind === 'step_start') {
         cancellable.value = ev.cancellable
       }
@@ -66,7 +68,11 @@ export const useAppStore = defineStore('app', () => {
   async function refreshStatus(env = '') {
     lastError.value = ''
     try {
-      status.value = await bridge.getStatus(env)
+      const res = await bridge.getStatus(env)
+      status.value = {
+        reachable_networks: res?.reachable_networks ?? [],
+        targets: res?.targets ?? [],
+      }
     } catch (e: any) {
       lastError.value = e?.message ?? String(e)
     }

@@ -167,6 +167,26 @@ function isErrorStatus(status: string): boolean {
   return s === 'error' || s === 'critical' || s === 'auth_failed' || s === 'rollback-failed'
 }
 
+function formatEventLine(ev: { kind: string; target?: string; message?: string; payload?: any }): string {
+  if (ev.message) return ev.message
+  const p = ev.payload
+  if (!p) return ''
+  if (ev.kind === 'probe_result') {
+    const st = p.status === 'reachable' ? store.t('status.reachable') : p.status === 'auth_failed' ? store.t('status.auth_failed') : store.t('status.unreachable')
+    return `${st}${p.reason ? ' — ' + p.reason : ''}`
+  }
+  if (ev.kind === 'target_done') {
+    return `${p.outcome ?? ''}${p.detail ? ' — ' + p.detail : ''}`
+  }
+  if (ev.kind === 'summary') {
+    if (Array.isArray(p.skipped_unreachable) && p.skipped_unreachable.length > 0) {
+      return `skipped: ${p.skipped_unreachable.join(', ')}`
+    }
+    return `exit_code=${p.exit_code ?? 0}`
+  }
+  return JSON.stringify(p)
+}
+
 onMounted(async () => {
   await store.init()
   doctorReport.value = await bridge.doctor()
@@ -179,7 +199,11 @@ async function navigateTo(tab: 'dashboard' | 'release' | 'history' | 'check_host
     if (store.projectDir) await store.refreshStatus()
   } else if (tab === 'release') {
     if (store.projectDir) {
-      tags.value = await bridge.listTags(30)
+      try {
+        tags.value = (await bridge.listTags(30)) ?? []
+      } catch {
+        tags.value = []
+      }
       if (tags.value.length > 0 && !releaseTag.value) {
         releaseTag.value = tags.value[0].name
       }
@@ -577,24 +601,26 @@ async function confirmPrompt(approved: boolean) {
                 </CardTitle>
                 <CardDescription>{{ store.t('ui.release.log_desc') }}</CardDescription>
               </CardHeader>
-              <CardContent class="flex-1">
-                <ScrollArea class="h-80 rounded-md border bg-muted/30 p-4 font-mono text-xs">
+              <CardContent class="flex-1 min-w-0">
+                <ScrollArea class="h-80 w-full rounded-md border bg-muted/30 p-4 font-mono text-xs [&_[data-radix-scroll-area-viewport]>div]:!block">
                   <div v-if="store.events.length === 0" class="flex h-64 items-center justify-center text-center font-sans text-sm text-muted-foreground">
                     {{ store.t('ui.common.empty_log') }}
                   </div>
-                  <div v-for="(ev, idx) in store.events" :key="idx" class="py-0.5">
-                    <span
-                      :class="
-                        ev.kind === 'step_start'
-                          ? 'text-sky-600 font-semibold'
-                          : ev.kind === 'target_done'
-                            ? 'text-emerald-600 font-semibold'
-                            : ev.kind === 'probe_result'
-                              ? 'text-indigo-600'
-                              : 'text-muted-foreground'
-                      "
-                    >[{{ ev.kind }}]</span>
-                    {{ ev.target ? ' ' + ev.target + ': ' : ' ' }}{{ ev.message || JSON.stringify(ev.payload) }}
+                  <div class="w-full space-y-1">
+                    <div v-for="(ev, idx) in store.events" :key="idx" class="break-all whitespace-pre-wrap leading-relaxed">
+                      <span
+                        :class="
+                          ev.kind === 'step_start'
+                            ? 'text-sky-600 font-semibold'
+                            : ev.kind === 'target_done'
+                              ? 'text-emerald-600 font-semibold'
+                              : ev.kind === 'probe_result'
+                                ? 'text-indigo-600'
+                                : 'text-muted-foreground'
+                        "
+                      >[{{ ev.kind }}]</span>
+                      {{ ev.target ? ' ' + ev.target + ': ' : ' ' }}{{ formatEventLine(ev) }}
+                    </div>
                   </div>
                 </ScrollArea>
               </CardContent>

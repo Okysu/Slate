@@ -208,7 +208,7 @@ func (c *Client) ListTags(ctx context.Context, limit int) ([]TagSummary, error) 
 			"读取标签列表失败", stderr, "", err)
 	}
 	if strings.TrimSpace(out) == "" {
-		return nil, nil
+		return []TagSummary{}, nil
 	}
 	lines := strings.Split(out, "\n")
 	res := make([]TagSummary, 0, len(lines))

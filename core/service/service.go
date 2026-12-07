@@ -352,7 +352,10 @@ func (s *Service) Status(ctx context.Context, envFilter string, io Interaction) 
 	io.Emit(Event{Timestamp: time.Now(), Kind: EventProbeStart, Cancellable: true, Message: fmt.Sprintf("正在并行探测 %d 台机器...", len(flatTargets))})
 	probes := remote.ProbeAll(ctx, runner, flatTargets, 5*time.Second)
 
-	res := &StatusResult{}
+	res := &StatusResult{
+		ReachableNetworks: []string{},
+		Targets:           []TargetStatus{},
+	}
 	netSeen := make(map[string]bool)
 
 	for i, item := range all {
