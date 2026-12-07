@@ -1,0 +1,27 @@
+# 示例受管项目配置 — 可在桌面端直接选择 examples/demo-project 目录体验仪表盘与发布界面
+
+[environments.staging]
+keep_releases = 5
+shared_files = [".env"]
+required_shared = [".env"]
+exclude = ["tests/**", "docs/**"]
+preflight = ["sh", "-c", "echo preflight ok"]
+install = ["sh", "-c", "echo install ok"]
+restart = ["sh", "-c", "echo restart ok"]
+healthcheck = { cmd = ["sh", "-c", "echo healthy"], retries = 3, interval_sec = 1 }
+
+[[environments.staging.targets]]
+name = "demo-site-a1"
+ssh = "deploy@10.1.0.11"
+port = 22
+base = "/srv/demo-app"
+group = "web"
+network = "site-a"
+
+[[environments.staging.targets]]
+name = "demo-site-b1"
+ssh = "deploy@10.2.0.11"
+port = 22
+base = "/srv/demo-app"
+group = "web"
+network = "site-b"

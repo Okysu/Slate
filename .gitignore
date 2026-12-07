@@ -1,0 +1,20 @@
+# Build outputs
+/bin/
+/dist/
+git-slate
+git-slate.exe
+git-slate-desktop
+git-slate-desktop.exe
+
+# Frontend
+/frontend/node_modules/
+/frontend/dist/
+/frontend/wailsjs/
+
+# OS & IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.test
+coverage.out

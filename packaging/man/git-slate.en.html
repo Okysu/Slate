@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>git-slate</title>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; max-width: 900px; margin: 2rem auto; padding: 0 1rem; line-height: 1.6; color: #1f2937; }
+  code { background: #f3f4f6; padding: 0.15rem 0.35rem; border-radius: 4px; }
+  h1, h2, h3 { color: #111827; }
+  table { border-collapse: collapse; width: 100%; margin: 0.75rem 0 1.5rem; }
+  th, td { border: 1px solid #e5e7eb; padding: 0.5rem 0.75rem; text-align: left; }
+  th { background: #f9fafb; }
+</style>
+</head>
+<body>
+<h1>git-slate</h1>
+<p>Zero-source-credential push deployment tool, invocable as git slate</p>
+<h2>Global Flags</h2>
+<table>
+<thead><tr><th>Flag</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>--config</code></td><td>Path to git-slate.toml (default: repository root)</td></tr>
+<tr><td><code>--json</code></td><td>Output result as JSON</td></tr>
+<tr><td><code>--lang</code></td><td>Display language (zh-CN or en)</td></tr>
+
+</tbody>
+</table>
+<h2>Commands</h2>
+
+<h3><code>git slate adopt &lt;target&gt;</code></h3>
+<p>Safely back up a legacy host directory (.bak-&lt;ts&gt;) and adopt the git-slate layout</p>
+
+<table>
+<thead><tr><th>Flag</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>--dry-run</code></td><td>Preview migration plan without modifying the remote host</td></tr>
+<tr><td><code>--env</code></td><td>Environment name (required if target name exists in multiple environments)</td></tr>
+<tr><td><code>--from</code></td><td>Existing legacy directory path (default: target.base)</td></tr>
+<tr><td><code>--yes</code></td><td>Skip interactive confirmation (required without TTY)</td></tr>
+
+</tbody>
+</table>
+
+
+<h3><code>git slate check-host &lt;target&gt;</code></h3>
+<p>Read-only redacted audit for residual credentials on a delivery host (never auto-deletes)</p>
+
+<table>
+<thead><tr><th>Flag</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>--env</code></td><td>Environment name (required if target name exists in multiple environments)</td></tr>
+
+</tbody>
+</table>
+
+
+<h3><code>git slate completion &lt;bash|zsh|fish|powershell&gt;</code></h3>
+<p>Generate shell completion scripts (with git slate completion support)</p>
+
+
+<h3><code>git slate doctor</code></h3>
+<p>Check local Git/SSH, identity, configuration, and git slate integration</p>
+
+
+<h3><code>git slate gui</code></h3>
+<p>Launch the Git Slate desktop GUI</p>
+
+
+<h3><code>git slate help [command]</code></h3>
+<p>Show help for any command</p>
+
+
+<h3><code>git slate init</code></h3>
+<p>Generate a starter git-slate.toml in the current directory</p>
+
+<table>
+<thead><tr><th>Flag</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>--force</code></td><td>Overwrite existing git-slate.toml</td></tr>
+
+</tbody>
+</table>
+
+
+<h3><code>git slate log &lt;target&gt;</code></h3>
+<p>Read deployment history from remote .git-slate/history.log</p>
+
+<table>
+<thead><tr><th>Flag</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>--env</code></td><td>Environment name (required if target name exists in multiple environments)</td></tr>
+
+</tbody>
+</table>
+
+
+<h3><code>git slate release &lt;env&gt; &lt;tag&gt;</code></h3>
+<p>Deploy an origin-verified tag to currently reachable delivery hosts</p>
+
+<table>
+<thead><tr><th>Flag</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>--break-lock</code></td><td>Break a stuck remote deployment lock after confirmation</td></tr>
+<tr><td><code>--group</code></td><td>Filter targets by business group</td></tr>
+<tr><td><code>--network</code></td><td>Filter targets by intranet network</td></tr>
+<tr><td><code>--only-failed</code></td><td>Redeploy only targets whose previous deployment failed</td></tr>
+<tr><td><code>--only-pending</code></td><td>Deploy only targets not yet running the target version</td></tr>
+<tr><td><code>--parallel</code></td><td>Optional: max parallel deployments (default 1, sequential)</td></tr>
+<tr><td><code>--targets</code></td><td>Comma-separated list of target names</td></tr>
+<tr><td><code>--yes</code></td><td>Skip interactive confirmation (required without TTY)</td></tr>
+
+</tbody>
+</table>
+
+
+<h3><code>git slate rollback &lt;target&gt; [&lt;tag&gt;]</code></h3>
+<p>Roll back a delivery host to the previous or specified retained release</p>
+
+<table>
+<thead><tr><th>Flag</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>--env</code></td><td>Environment name (required if target name exists in multiple environments)</td></tr>
+<tr><td><code>--yes</code></td><td>Skip interactive confirmation (required without TTY)</td></tr>
+
+</tbody>
+</table>
+
+
+<h3><code>git slate setup-host &lt;target&gt;</code></h3>
+<p>Idempotently install public key (with restrict) and initialize host directories</p>
+
+<table>
+<thead><tr><th>Flag</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>--env</code></td><td>Environment name (required if target name exists in multiple environments)</td></tr>
+<tr><td><code>--from</code></td><td>Optional: restrict SSH source CIDR/IP (writes from=&#34;...&#34;)</td></tr>
+<tr><td><code>--pubkey</code></td><td>Path to public key file (.pub) to add to remote authorized_keys</td></tr>
+
+</tbody>
+</table>
+
+
+<h3><code>git slate status [env]</code></h3>
+<p>Show live delivery host status (unreachable hosts show cached state marked stale)</p>
+
+
+<h3><code>git slate version</code></h3>
+<p>Show version information</p>
+
+
+</body>
+</html>

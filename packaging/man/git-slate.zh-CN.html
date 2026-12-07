@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>git-slate</title>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; max-width: 900px; margin: 2rem auto; padding: 0 1rem; line-height: 1.6; color: #1f2937; }
+  code { background: #f3f4f6; padding: 0.15rem 0.35rem; border-radius: 4px; }
+  h1, h2, h3 { color: #111827; }
+  table { border-collapse: collapse; width: 100%; margin: 0.75rem 0 1.5rem; }
+  th, td { border: 1px solid #e5e7eb; padding: 0.5rem 0.75rem; text-align: left; }
+  th { background: #f9fafb; }
+</style>
+</head>
+<body>
+<h1>git-slate</h1>
+<p>零真源凭证的推送式部署工具，支持通过 git slate 调用</p>
+<h2>Global Flags</h2>
+<table>
+<thead><tr><th>Flag</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>--config</code></td><td>指定 git-slate.toml 路径（默认仓库根目录）</td></tr>
+<tr><td><code>--json</code></td><td>以 JSON 格式输出结果</td></tr>
+<tr><td><code>--lang</code></td><td>界面与输出语言（zh-CN 或 en）</td></tr>
+
+</tbody>
+</table>
+<h2>Commands</h2>
+
+<h3><code>git slate adopt &lt;target&gt;</code></h3>
+<p>将旧机器目录安全备份（.bak-&lt;ts&gt;）并纳入 git-slate 目录布局</p>
+
+<table>
+<thead><tr><th>Flag</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>--dry-run</code></td><td>仅预览迁移计划，不修改远端</td></tr>
+<tr><td><code>--env</code></td><td>环境名称（机器名在多环境重名时必填）</td></tr>
+<tr><td><code>--from</code></td><td>现有旧部署目录路径（默认与 target.base 相同）</td></tr>
+<tr><td><code>--yes</code></td><td>跳过交互确认（无 TTY 时必填）</td></tr>
+
+</tbody>
+</table>
+
+
+<h3><code>git slate check-host &lt;target&gt;</code></h3>
+<p>只读、脱敏审计交付机凭证残留（不自动删除，仅提供建议）</p>
+
+<table>
+<thead><tr><th>Flag</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>--env</code></td><td>环境名称（机器名在多环境重名时必填）</td></tr>
+
+</tbody>
+</table>
+
+
+<h3><code>git slate completion &lt;bash|zsh|fish|powershell&gt;</code></h3>
+<p>生成 Shell 补全脚本（含 git slate 补全支持）</p>
+
+
+<h3><code>git slate doctor</code></h3>
+<p>自检本机 Git/SSH、署名、配置与 git slate 集成状态</p>
+
+
+<h3><code>git slate gui</code></h3>
+<p>启动 Git Slate 桌面版图形界面</p>
+
+
+<h3><code>git slate help [command]</code></h3>
+<p>查看任意子命令的帮助信息</p>
+
+
+<h3><code>git slate init</code></h3>
+<p>在当前目录快捷生成 git-slate.toml 配置模板</p>
+
+<table>
+<thead><tr><th>Flag</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>--force</code></td><td>覆盖已存在的 git-slate.toml</td></tr>
+
+</tbody>
+</table>
+
+
+<h3><code>git slate log &lt;target&gt;</code></h3>
+<p>读取交付机 .git-slate/history.log 发布历史</p>
+
+<table>
+<thead><tr><th>Flag</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>--env</code></td><td>环境名称（机器名在多环境重名时必填）</td></tr>
+
+</tbody>
+</table>
+
+
+<h3><code>git slate release &lt;env&gt; &lt;tag&gt;</code></h3>
+<p>发布已推送至 origin 的 tag 到当前可达的交付机</p>
+
+<table>
+<thead><tr><th>Flag</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>--break-lock</code></td><td>确认卡死后解除远端发布锁</td></tr>
+<tr><td><code>--group</code></td><td>按业务分组筛选</td></tr>
+<tr><td><code>--network</code></td><td>按内网分区筛选</td></tr>
+<tr><td><code>--only-failed</code></td><td>仅重新发布上次失败的机器</td></tr>
+<tr><td><code>--only-pending</code></td><td>仅补发尚未部署目标版本的机器</td></tr>
+<tr><td><code>--parallel</code></td><td>可选：并行发布数量（默认 1 逐台执行）</td></tr>
+<tr><td><code>--targets</code></td><td>指定目标机器（逗号分隔）</td></tr>
+<tr><td><code>--yes</code></td><td>跳过交互确认（无 TTY 时必填）</td></tr>
+
+</tbody>
+</table>
+
+
+<h3><code>git slate rollback &lt;target&gt; [&lt;tag&gt;]</code></h3>
+<p>将交付机回滚到上一个或指定的保留版本</p>
+
+<table>
+<thead><tr><th>Flag</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>--env</code></td><td>环境名称（机器名在多环境重名时必填）</td></tr>
+<tr><td><code>--yes</code></td><td>跳过交互确认（无 TTY 时必填）</td></tr>
+
+</tbody>
+</table>
+
+
+<h3><code>git slate setup-host &lt;target&gt;</code></h3>
+<p>幂等写入公钥（带 restrict）并初始化交付机目录</p>
+
+<table>
+<thead><tr><th>Flag</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>--env</code></td><td>环境名称（机器名在多环境重名时必填）</td></tr>
+<tr><td><code>--from</code></td><td>可选：限制 SSH 来源网段（写入 from=&#34;...&#34;）</td></tr>
+<tr><td><code>--pubkey</code></td><td>待写入交付机 authorized_keys 的公钥文件路径 (.pub)</td></tr>
+
+</tbody>
+</table>
+
+
+<h3><code>git slate status [env]</code></h3>
+<p>查看交付机实时状态（不可达机器显示本地缓存并标注非实时）</p>
+
+
+<h3><code>git slate version</code></h3>
+<p>显示版本信息</p>
+
+
+</body>
+</html>

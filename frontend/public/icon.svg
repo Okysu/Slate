@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0F172A"/>
+      <stop offset="100%" stop-color="#1E293B"/>
+    </linearGradient>
+    <linearGradient id="slateTop" x1="112" y1="120" x2="400" y2="392" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#0284C7"/>
+    </linearGradient>
+  </defs>
+  <!-- Rounded app tile -->
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <rect x="16" y="16" width="480" height="480" rx="98" stroke="#334155" stroke-width="4"/>
+
+  <!-- Layered slate plates (representing immutable atomic releases) -->
+  <path d="M104 336L256 412L408 336L364 314L256 368L148 314L104 336Z" fill="#334155"/>
+  <path d="M104 276L256 352L408 276L364 254L256 308L148 254L104 276Z" fill="#475569"/>
+  <path d="M104 216L256 292L408 216L256 140L104 216Z" fill="url(#slateTop)"/>
+
+  <!-- Clean white Git push arrow + commit node -->
+  <circle cx="204" cy="216" r="18" fill="#F8FAFC"/>
+  <path d="M222 216H306M306 216L274 184M306 216L274 248" stroke="#F8FAFC" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,123 @@
+name: Release Dual Distributions
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  # 1. Build & publish git-slate-cli (linux/darwin/windows x amd64/arm64 + checksums + HTML help)
+  release-cli:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.23.x"
+      - name: Run full Go test suite
+        run: go test ./...
+      - name: Run GoReleaser (creates GitHub Release & uploads CLI archives)
+        uses: goreleaser/goreleaser-action@v6
+        with:
+          version: "~> v2"
+          args: release --config packaging/goreleaser.yaml --clean
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # 2. Build & attach Windows Desktop NSIS installer (includes standalone bin/git-slate.exe)
+  release-desktop-windows:
+    needs: [release-cli]
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.23.x"
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "pnpm"
+          cache-dependency-path: frontend/pnpm-lock.yaml
+      - name: Generate bilingual HTML help & icon
+        run: |
+          go run ./cmd/git-slate/gendocs packaging/man
+          go run ./packaging/assets/gen_icon.go
+      - name: Build frontend (frozen lockfile)
+        working-directory: frontend
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm build
+      - name: Build CLI and Desktop binaries with unified version
+        shell: pwsh
+        run: |
+          $ver = "${{ github.ref_name }}".TrimStart("v")
+          $sha = "${{ github.sha }}".Substring(0, 7)
+          $date = (Get-Date -Format "yyyy-MM-dd")
+          $ldflags = "-s -w -X github.com/git-slate/git-slate/core/version.Version=$ver -X github.com/git-slate/git-slate/core/version.Commit=$sha -X github.com/git-slate/git-slate/core/version.BuildDate=$date"
+          New-Item -ItemType Directory -Path bin -Force | Out-Null
+          go build -ldflags "$ldflags" -o bin/git-slate.exe ./cmd/git-slate
+          go build -tags desktop,production -ldflags "$ldflags -H windowsgui" -o bin/git-slate-desktop.exe ./cmd/desktop
+      - name: Package Windows Desktop ZIP
+        shell: pwsh
+        run: |
+          $ver = "${{ github.ref_name }}".TrimStart("v")
+          $stage = "dist/git-slate-desktop-$ver-windows-amd64"
+          New-Item -ItemType Directory -Path "$stage/bin" -Force | Out-Null
+          Copy-Item bin/git-slate-desktop.exe "$stage/"
+          Copy-Item bin/git-slate.exe "$stage/bin/"
+          Copy-Item packaging/man/git-slate.*.html "$stage/"
+          Compress-Archive -Path "$stage/*" -DestinationPath "dist/git-slate-desktop_${ver}_windows_amd64.zip" -Force
+      - name: Upload Windows Desktop artifact to GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release upload "${{ github.ref_name }}" dist/git-slate-desktop_*_windows_amd64.zip --clobber
+
+  # 3. Build & attach macOS Desktop bundle (includes standalone CLI inside .app)
+  release-desktop-macos:
+    needs: [release-cli]
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.23.x"
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "pnpm"
+          cache-dependency-path: frontend/pnpm-lock.yaml
+      - name: Generate bilingual HTML help & icon
+        run: |
+          go run ./cmd/git-slate/gendocs packaging/man
+          go run ./packaging/assets/gen_icon.go
+      - name: Build frontend (frozen lockfile)
+        working-directory: frontend
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm build
+      - name: Build CLI and Desktop binaries with unified version
+        run: |
+          VER="${GITHUB_REF_NAME#v}"
+          SHA="${GITHUB_SHA:0:7}"
+          DATE="$(date -u +%Y-%m-%d)"
+          LDFLAGS="-s -w -X github.com/git-slate/git-slate/core/version.Version=$VER -X github.com/git-slate/git-slate/core/version.Commit=$SHA -X github.com/git-slate/git-slate/core/version.BuildDate=$DATE"
+          mkdir -p "dist/Git Slate.app/Contents/MacOS" "dist/Git Slate.app/Contents/Resources/bin"
+          go build -ldflags "$LDFLAGS" -o "dist/Git Slate.app/Contents/Resources/bin/git-slate" ./cmd/git-slate
+          go build -tags desktop,production -ldflags "$LDFLAGS" -o "dist/Git Slate.app/Contents/MacOS/git-slate-desktop" ./cmd/desktop
+          cp packaging/man/git-slate.*.html "dist/Git Slate.app/Contents/Resources/"
+          hdiutil create -volname "Git Slate" -srcfolder "dist/Git Slate.app" -ov -format UDZO "dist/git-slate-desktop_${VER}_darwin_arm64.dmg"
+      - name: Upload macOS DMG to GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release upload "${{ github.ref_name }}" dist/git-slate-desktop_*_darwin_arm64.dmg --clobber

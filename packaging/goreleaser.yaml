@@ -1,0 +1,40 @@
+version: 2
+
+project_name: git-slate
+
+before:
+  hooks:
+    - go run ./cmd/git-slate/gendocs packaging/man
+
+builds:
+  - id: git-slate-cli
+    main: ./cmd/git-slate
+    binary: git-slate
+    env:
+      - CGO_ENABLED=0
+    goos:
+      - linux
+      - darwin
+      - windows
+    goarch:
+      - amd64
+      - arm64
+    ldflags:
+      - -s -w -X github.com/git-slate/git-slate/core/version.Version={{.Version}} -X github.com/git-slate/git-slate/core/version.Commit={{.ShortCommit}} -X github.com/git-slate/git-slate/core/version.BuildDate={{.Date}}
+
+archives:
+  - id: cli-archive
+    builds:
+      - git-slate-cli
+    name_template: "git-slate-cli_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    format_overrides:
+      - goos: windows
+        format: zip
+    files:
+      - README.md
+      - packaging/man/git-slate.zh-CN.html
+      - packaging/man/git-slate.en.html
+
+checksum:
+  name_template: "checksums.txt"
+  algorithm: sha256

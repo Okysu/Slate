@@ -1,0 +1,242 @@
+[cmd.root]
+short = "零真源凭证的推送式部署工具，支持通过 git slate 调用"
+
+[cmd.help]
+short = "查看任意子命令的帮助信息"
+
+[cmd.init]
+short = "在当前目录快捷生成 git-slate.toml 配置模板"
+done = "已生成配置文件：{path}"
+
+[cmd.setup_host]
+short = "幂等写入公钥（带 restrict）并初始化交付机目录"
+done = "交付机 {target} 初始化完成。"
+
+[cmd.release]
+short = "发布已推送至 origin 的 tag 到当前可达的交付机"
+skipped_unreachable = "已跳过不可达机器（连接对应内网后可补发）：{list}"
+
+[cmd.status]
+short = "查看交付机实时状态（不可达机器显示本地缓存并标注非实时）"
+reachable_networks = "当前可达网络：{networks}"
+col_env = "环境"
+col_target = "机器"
+col_network = "网络"
+col_conn = "连接状态"
+col_current = "当前版本"
+col_note = "说明"
+note_drift = "漂移：{detail}"
+note_publisher = "发布者：{publisher} ({time})"
+note_stale_cached = "非实时（缓存于 {time}）"
+note_stale_none = "非实时（无本地缓存）"
+
+[cmd.log]
+short = "读取交付机 .git-slate/history.log 发布历史"
+empty = "暂无发布记录。"
+col_time = "时间"
+col_publisher = "发布者"
+col_action = "动作"
+col_tag = "标签"
+col_sha = "SHA"
+col_result = "结果"
+
+[cmd.rollback]
+short = "将交付机回滚到上一个或指定的保留版本"
+done = "机器 {target} 回滚完成。"
+
+[cmd.check_host]
+short = "只读、脱敏审计交付机凭证残留（不自动删除，仅提供建议）"
+clean = "交付机 {target} 未发现凭证残留或配置风险。"
+skipped = "已跳过无法读取的检查项：{path}（{reason}）"
+detail_label = "详情"
+advice_label = "建议"
+rotation_warning = "重要提示：已暴露过的令牌或私钥即使清理仍可能已泄露，请联系负责人立即轮换。"
+
+[cmd.adopt]
+short = "将旧机器目录安全备份（.bak-<ts>）并纳入 git-slate 目录布局"
+already_new = "机器 {target} 已是 git-slate 目录布局，无需迁移。"
+dry_run = "[预演] 源目录：{src} -> 备份：{backup} -> 新发布目录：{base}/releases/{release}"
+done = "迁移完成，原目录已安全备份至 {backup}。"
+
+[cmd.doctor]
+short = "自检本机 Git/SSH、署名、配置与 git slate 集成状态"
+hint_label = "建议"
+
+[cmd.gui]
+short = "启动 Git Slate 桌面版图形界面"
+
+[cmd.version]
+short = "显示版本信息"
+output = "git-slate {version} (提交: {commit}, 构建时间: {date})"
+
+[cmd.completion]
+short = "生成 Shell 补全脚本（含 git slate 补全支持）"
+
+[flag]
+help = "显示帮助信息"
+json = "以 JSON 格式输出结果"
+config = "指定 git-slate.toml 路径（默认仓库根目录）"
+lang = "界面与输出语言（zh-CN 或 en）"
+env = "环境名称（机器名在多环境重名时必填）"
+pubkey = "待写入交付机 authorized_keys 的公钥文件路径 (.pub)"
+from_cidr = "可选：限制 SSH 来源网段（写入 from=\"...\"）"
+targets = "指定目标机器（逗号分隔）"
+group = "按业务分组筛选"
+network = "按内网分区筛选"
+only_failed = "仅重新发布上次失败的机器"
+only_pending = "仅补发尚未部署目标版本的机器"
+parallel = "可选：并行发布数量（默认 1 逐台执行）"
+break_lock = "确认卡死后解除远端发布锁"
+yes = "跳过交互确认（无 TTY 时必填）"
+from_dir = "现有旧部署目录路径（默认与 target.base 相同）"
+dry_run = "仅预览迁移计划，不修改远端"
+force = "覆盖已存在的 git-slate.toml"
+
+[status]
+reachable = "可达"
+unreachable = "不可达"
+auth_failed = "认证失败"
+unknown = "未知"
+not_deployed = "未部署"
+read_failed = "读取失败"
+
+[outcome]
+success = "成功"
+skipped_unreachable = "不可达(已跳过)"
+skipped_up_to_date = "已是目标版本"
+auth_failed = "认证失败"
+failed_before_switch = "切换前失败"
+failed_rolled_back = "切换后失败(已回滚)"
+rollback_failed = "回滚失败(需人工介入)"
+aborted_after_error = "已中止(前一台失败)"
+
+[prompt]
+confirm_continue = "确认继续？[y/N]: "
+confirm_env_name = "请输入环境名 \"{env}\" 以确认危险操作: "
+release_title = "确认发布 {tag} 到环境 {env}"
+release_msg = "将发布机器数：{will}，跳过不可达机器数：{skipped}"
+release_item_deploy = "[将发布] {target} ({ssh}, 网络: {network})"
+release_item_skip = "[不可达跳过] {target} (网络: {network} — 连接该网络后可补发)"
+release_item_auth = "[认证失败] {target} ({reason})"
+break_lock_title = "确认强制解除远端发布锁"
+break_lock_msg = "机器 {target} 存在未释放的锁：{detail}"
+rollback_title = "确认回滚 {target}"
+rollback_msg = "将 {target} 从 {from} 回滚到 {to}"
+adopt_title = "确认迁移旧目录到 git-slate 布局 ({target})"
+adopt_msg = "原目录 {src} 将备份至 {backup}（绝不删除），并初始化 {base}"
+
+[step]
+probe_start = "正在并行探测机器可达性，机器数：{count}"
+setup_host = "初始化交付机目录与公钥"
+setup_host_done = "交付机初始化完成"
+check_state = "读取交付机实时状态"
+lock = "获取远端发布锁"
+transfer = "打包并流式传输发布物"
+pre_switch = "链接共享文件并执行安装与切换前检查"
+atomic_switch = "原子切换版本并执行重启与健康检查（不可取消）"
+rollback = "正在回滚至 {target_release}"
+rollback_done = "已回滚至 {target_release}"
+
+[error.non_tty]
+title = "非交互终端需要显式确认"
+message = "当前无 TTY，无法进行交互式确认：{title}"
+hint = "请添加 --yes 参数后重试"
+
+[error.all_unreachable]
+title = "所选机器全部不可达"
+message = "不可达机器数：{count}"
+hint = "请确认已连接对应内网/VPN 后重试"
+
+[error.worktree_dirty]
+title = "工作区不干净，拒绝发布"
+message = "存在未提交变更：\n{detail}"
+hint = "请先提交或清理工作区后再发布"
+
+[error.no_identity]
+title = "未设置发布者署名"
+message = "本机 git config user.name 为空且未在个人配置中覆盖"
+hint = "请先执行 git config --global user.name \"你的名字\" 与 user.email \"你的邮箱\""
+
+[error.lock_held]
+title = "交付机已被其他发布任务锁定"
+message = "机器 {target} 存在并发锁：{detail}"
+hint = "请等待对方完成，确认卡死后再使用 --break-lock 破锁"
+
+[error.no_changes]
+title = "无变化"
+message = "当前可达的目标机器均已是目标版本 {tag}"
+hint = ""
+
+[ui.nav]
+dashboard = "仪表盘"
+release = "发布"
+history = "历史与回滚"
+check_host = "主机检查"
+settings = "设置与诊断"
+
+[ui.common]
+refresh = "刷新"
+load = "加载"
+check = "开始检查"
+cancel = "取消"
+confirm = "确认"
+rollback = "回滚"
+error_title = "操作提示"
+select_target = "选择目标机器"
+empty_project_title = "尚未选择包含 git-slate.toml 的项目"
+empty_project_desc = "请选择项目仓库根目录（需包含 git-slate.toml）以加载环境与机器清单。"
+empty_history = "请选择目标机器并点击加载，查看交付机 history.log 发布记录。"
+empty_audit = "请选择目标机器并点击开始检查，执行只读脱敏安全审计。"
+empty_log = "点击左侧发布按钮后，此处将实时显示各阶段进度与脱敏日志。"
+
+[ui.dashboard]
+title = "仪表盘"
+reachable_networks = "当前可达网络"
+kpi_reachable = "可达机器"
+kpi_unreachable = "不可达（已跳过）"
+kpi_auth_failed = "认证异常"
+kpi_networks = "可达内网数"
+stale_badge = "非实时"
+auth_failed_badge = "认证失败"
+unreachable_badge = "未连接（当前网络不可达）"
+redeploy_hint = "连接 {network} 网络后可补发"
+
+[ui.release]
+config_title = "发布配置"
+config_desc = "仅允许发布已推送至 origin 的 tag，不可达机器将自动跳过。"
+log_title = "执行进度与实时日志"
+log_desc = "切换 current 之前可随时取消；切换及重启校验阶段禁止中断。"
+only_pending_desc = "仅补发尚未运行目标版本的机器"
+break_lock_desc = "确认远端锁卡死后强制解除（需输入环境名确认）"
+
+[ui.history]
+title = "发布历史与回滚"
+desc = "读取交付机 .git-slate/history.log，支持一键原子切回保留版本。"
+
+[ui.check_host]
+title = "主机安全检查"
+desc = "只读、脱敏审计交付机是否存在遗留凭证或 SSH 配置风险，不会自动修改远端文件。"
+clean_title = "未发现安全风险"
+
+[ui.settings]
+title = "设置与诊断"
+tab_general = "常规与语言"
+tab_doctor = "环境诊断"
+language_label = "界面语言"
+language_desc = "切换后立即生效，CLI 与桌面版共享此设置。"
+language_auto = "跟随系统"
+language_zh = "简体中文"
+language_en = "English"
+cache_title = "本地状态缓存"
+cache_desc = "仅缓存不可达机器的最后已知版本与时间，不含任何密钥或真源信息。"
+clear_cache = "清除本地状态缓存"
+doctor_title = "本机环境自检"
+doctor_desc = "检测 Git、OpenSSH、发布者署名与配置文件状态。"
+run_doctor = "重新检测"
+install_cli = "安装命令行工具"
+
+[ui.onboarding]
+title = "欢迎使用 Git Slate"
+select_language = "选择语言"
+check_env = "检测 Git / SSH 与署名"
+select_repo = "选择项目目录"

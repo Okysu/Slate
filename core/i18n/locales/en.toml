@@ -1,0 +1,242 @@
+[cmd.root]
+short = "Zero-source-credential push deployment tool, invocable as git slate"
+
+[cmd.help]
+short = "Show help for any command"
+
+[cmd.init]
+short = "Generate a starter git-slate.toml in the current directory"
+done = "Created configuration file: {path}"
+
+[cmd.setup_host]
+short = "Idempotently install public key (with restrict) and initialize host directories"
+done = "Host {target} setup completed."
+
+[cmd.release]
+short = "Deploy an origin-verified tag to currently reachable delivery hosts"
+skipped_unreachable = "Skipped unreachable hosts (redeploy after connecting to their network): {list}"
+
+[cmd.status]
+short = "Show live delivery host status (unreachable hosts show cached state marked stale)"
+reachable_networks = "Reachable networks: {networks}"
+col_env = "Env"
+col_target = "Target"
+col_network = "Network"
+col_conn = "Connection"
+col_current = "Current"
+col_note = "Note"
+note_drift = "Drift: {detail}"
+note_publisher = "Publisher: {publisher} ({time})"
+note_stale_cached = "Stale (cached at {time})"
+note_stale_none = "Stale (no local cache)"
+
+[cmd.log]
+short = "Read deployment history from remote .git-slate/history.log"
+empty = "No deployment history found."
+col_time = "Time"
+col_publisher = "Publisher"
+col_action = "Action"
+col_tag = "Tag"
+col_sha = "SHA"
+col_result = "Result"
+
+[cmd.rollback]
+short = "Roll back a delivery host to the previous or specified retained release"
+done = "Rollback completed for {target}."
+
+[cmd.check_host]
+short = "Read-only redacted audit for residual credentials on a delivery host (never auto-deletes)"
+clean = "No residual credentials or hardening issues found on {target}."
+skipped = "Skipped unreadable check: {path} ({reason})"
+detail_label = "Detail"
+advice_label = "Advice"
+rotation_warning = "IMPORTANT: Exposed tokens or private keys may already be compromised. Rotate them immediately."
+
+[cmd.adopt]
+short = "Safely back up a legacy host directory (.bak-<ts>) and adopt the git-slate layout"
+already_new = "Host {target} already uses the git-slate layout."
+dry_run = "[Dry-Run] Source: {src} -> Backup: {backup} -> Release dir: {base}/releases/{release}"
+done = "Adoption completed. Legacy directory backed up to {backup}."
+
+[cmd.doctor]
+short = "Check local Git/SSH, identity, configuration, and git slate integration"
+hint_label = "Hint"
+
+[cmd.gui]
+short = "Launch the Git Slate desktop GUI"
+
+[cmd.version]
+short = "Show version information"
+output = "git-slate {version} (commit: {commit}, built: {date})"
+
+[cmd.completion]
+short = "Generate shell completion scripts (with git slate completion support)"
+
+[flag]
+help = "Show help information"
+json = "Output result as JSON"
+config = "Path to git-slate.toml (default: repository root)"
+lang = "Display language (zh-CN or en)"
+env = "Environment name (required if target name exists in multiple environments)"
+pubkey = "Path to public key file (.pub) to add to remote authorized_keys"
+from_cidr = "Optional: restrict SSH source CIDR/IP (writes from=\"...\")"
+targets = "Comma-separated list of target names"
+group = "Filter targets by business group"
+network = "Filter targets by intranet network"
+only_failed = "Redeploy only targets whose previous deployment failed"
+only_pending = "Deploy only targets not yet running the target version"
+parallel = "Optional: max parallel deployments (default 1, sequential)"
+break_lock = "Break a stuck remote deployment lock after confirmation"
+yes = "Skip interactive confirmation (required without TTY)"
+from_dir = "Existing legacy directory path (default: target.base)"
+dry_run = "Preview migration plan without modifying the remote host"
+force = "Overwrite existing git-slate.toml"
+
+[status]
+reachable = "Reachable"
+unreachable = "Unreachable"
+auth_failed = "Auth Failed"
+unknown = "Unknown"
+not_deployed = "Not Deployed"
+read_failed = "Read Failed"
+
+[outcome]
+success = "Success"
+skipped_unreachable = "Unreachable (Skipped)"
+skipped_up_to_date = "Up To Date"
+auth_failed = "Auth Failed"
+failed_before_switch = "Failed Before Switch"
+failed_rolled_back = "Failed After Switch (Rolled Back)"
+rollback_failed = "Rollback Failed (Manual Action Required)"
+aborted_after_error = "Aborted (Previous Target Failed)"
+
+[prompt]
+confirm_continue = "Proceed? [y/N]: "
+confirm_env_name = "Type environment name \"{env}\" to confirm this dangerous action: "
+release_title = "Confirm release of {tag} to {env}"
+release_msg = "Machines to deploy: {will}, unreachable skipped: {skipped}"
+release_item_deploy = "[Deploy] {target} ({ssh}, network: {network})"
+release_item_skip = "[Skip Unreachable] {target} (network: {network} - redeploy after connecting)"
+release_item_auth = "[Auth Failed] {target} ({reason})"
+break_lock_title = "Confirm breaking remote deployment lock"
+break_lock_msg = "Host {target} holds an active lock: {detail}"
+rollback_title = "Confirm rollback on {target}"
+rollback_msg = "Roll back {target} from {from} to {to}"
+adopt_title = "Confirm adopting legacy directory ({target})"
+adopt_msg = "Source {src} will be backed up to {backup} (never deleted) and initialized at {base}"
+
+[step]
+probe_start = "Probing reachability in parallel, machines: {count}"
+setup_host = "Initializing host directories and authorized_keys"
+setup_host_done = "Host initialization completed"
+check_state = "Reading live host state"
+lock = "Acquiring remote deployment lock"
+transfer = "Streaming filtered archive to host"
+pre_switch = "Linking shared files and running install/preflight"
+atomic_switch = "Switching current, restarting, and running healthcheck (non-cancellable)"
+rollback = "Rolling back to {target_release}"
+rollback_done = "Rolled back to {target_release}"
+
+[error.non_tty]
+title = "Confirmation required in non-interactive terminal"
+message = "No TTY available for prompt: {title}"
+hint = "Pass --yes to proceed non-interactively"
+
+[error.all_unreachable]
+title = "All selected hosts are unreachable"
+message = "Unreachable machines: {count}"
+hint = "Verify you are connected to the target intranet/VPN and retry"
+
+[error.worktree_dirty]
+title = "Working tree is not clean"
+message = "Uncommitted changes detected:\n{detail}"
+hint = "Commit or clean working tree changes before releasing"
+
+[error.no_identity]
+title = "Publisher identity not configured"
+message = "git config user.name is empty and not overridden in user config"
+hint = "Run git config --global user.name \"Your Name\" and user.email \"you@example.com\""
+
+[error.lock_held]
+title = "Host is locked by another deployment"
+message = "Host {target} holds lock: {detail}"
+hint = "Wait for completion or use --break-lock if confirmed stuck"
+
+[error.no_changes]
+title = "No changes"
+message = "All reachable hosts are already running {tag}"
+hint = ""
+
+[ui.nav]
+dashboard = "Dashboard"
+release = "Release"
+history = "History & Rollback"
+check_host = "Host Check"
+settings = "Settings & Doctor"
+
+[ui.common]
+refresh = "Refresh"
+load = "Load"
+check = "Run Audit"
+cancel = "Cancel"
+confirm = "Confirm"
+rollback = "Rollback"
+error_title = "Notice"
+select_target = "Select target host"
+empty_project_title = "No git-slate project selected"
+empty_project_desc = "Choose a Git repository containing git-slate.toml to load environments and target hosts."
+empty_history = "Select a target host and click Load to view remote history.log records."
+empty_audit = "Select a target host and click Run Audit to perform a read-only redacted check."
+empty_log = "Live step progress and redacted logs will stream here once a release starts."
+
+[ui.dashboard]
+title = "Dashboard"
+reachable_networks = "Reachable Networks"
+kpi_reachable = "Reachable"
+kpi_unreachable = "Unreachable (Skipped)"
+kpi_auth_failed = "Auth Failed"
+kpi_networks = "Active Networks"
+stale_badge = "Stale"
+auth_failed_badge = "Auth Failed"
+unreachable_badge = "Disconnected (Network Unreachable)"
+redeploy_hint = "Connect to {network} to deploy"
+
+[ui.release]
+config_title = "Release Configuration"
+config_desc = "Only origin-verified tags can be deployed. Unreachable hosts are skipped automatically."
+log_title = "Live Progress & Logs"
+log_desc = "Cancellable before switching current; non-cancellable during switch, restart, and healthcheck."
+only_pending_desc = "Deploy only to hosts not yet running the target version"
+break_lock_desc = "Break a confirmed stuck remote lock (requires typing environment name)"
+
+[ui.history]
+title = "Deployment History & Rollback"
+desc = "Reads .git-slate/history.log from the delivery host and supports atomic rollback."
+
+[ui.check_host]
+title = "Host Security Audit"
+desc = "Read-only, redacted audit for residual credentials and SSH hardening. Never modifies remote files."
+clean_title = "No issues found"
+
+[ui.settings]
+title = "Settings & Diagnostics"
+tab_general = "General & Language"
+tab_doctor = "Diagnostics"
+language_label = "Display Language"
+language_desc = "Applies immediately and is shared between CLI and Desktop GUI."
+language_auto = "Follow System"
+language_zh = "简体中文"
+language_en = "English"
+cache_title = "Local Status Cache"
+cache_desc = "Stores only last-known versions for unreachable hosts; contains zero secrets or origin URLs."
+clear_cache = "Clear Local Status Cache"
+doctor_title = "Environment Diagnostics"
+doctor_desc = "Checks Git, OpenSSH, publisher identity, and repository configuration."
+run_doctor = "Re-run Check"
+install_cli = "Install CLI Tool"
+
+[ui.onboarding]
+title = "Welcome to Git Slate"
+select_language = "Choose Language"
+check_env = "Check Git / SSH & Identity"
+select_repo = "Select Project Folder"
